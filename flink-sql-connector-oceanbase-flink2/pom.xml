@@ -73,7 +73,7 @@ under the License.
                                 <includes>
                                     <include>com.oceanbase:*</include>
                                     <include>com.alibaba:*</include>
-                                    <include>mysql:mysql-connector-java</include>
+                                    <include>com.mysql:mysql-connector-j</include>
                                 </includes>
                             </artifactSet>
                         </configuration>

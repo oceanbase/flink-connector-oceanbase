@@ -51,6 +51,7 @@ under the License.
         <flink2.version>2.0.2</flink2.version>
         <scala.binary.version>2.12</scala.binary.version>
         <shaded.prefix>com.oceanbase.connector.flink.shaded</shaded.prefix>
+        <mysql.connector.version>8.2.0</mysql.connector.version>
         <!-- CLI Dependencies -->
         <flink.cdc.version>3.2.1</flink.cdc.version>
     </properties>
@@ -70,9 +71,9 @@ under the License.
                 <version>1.2.21</version>
             </dependency>
             <dependency>
-                <groupId>mysql</groupId>
-                <artifactId>mysql-connector-java</artifactId>
-                <version>8.0.28</version>
+                <groupId>com.mysql</groupId>
+                <artifactId>mysql-connector-j</artifactId>
+                <version>${mysql.connector.version}</version>
                 <exclusions>
                     <exclusion>
                         <groupId>com.google.protobuf</groupId>

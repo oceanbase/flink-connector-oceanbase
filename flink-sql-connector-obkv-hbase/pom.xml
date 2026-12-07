@@ -76,7 +76,7 @@ under the License.
                                     <include>io.netty:*</include>
                                     <include>org.apache.hadoop*:*</include>
                                     <include>org.apache.hbase*:*</include>
-                                    <include>mysql:mysql-connector-java</include>
+                                    <include>com.mysql:mysql-connector-j</include>
                                     <include>com.fasterxml.jackson.core:*</include>
                                     <include>com.fasterxml.jackson.datatype:*</include>
                                 </includes>
