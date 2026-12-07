@@ -23,9 +23,17 @@ import java.sql.Driver;
 class MySQLDriverCompatibilityTest {
 
     @Test
-    void loadConfiguredMySQLDriver() {
-        Class<?> driverClass =
-                Assertions.assertDoesNotThrow(() -> Class.forName("com.mysql.cj.jdbc.Driver"));
+    void loadCurrentMySQLDriver() {
+        assertDriverClass("com.mysql.cj.jdbc.Driver");
+    }
+
+    @Test
+    void loadLegacyMySQLDriver() {
+        assertDriverClass("com.mysql.jdbc.Driver");
+    }
+
+    private static void assertDriverClass(String className) {
+        Class<?> driverClass = Assertions.assertDoesNotThrow(() -> Class.forName(className));
 
         Assertions.assertTrue(Driver.class.isAssignableFrom(driverClass));
     }
