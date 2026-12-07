@@ -39,6 +39,9 @@ jobs:
         run: mvn install -DskipTests=true
 
       - name: Maven test
+        # Testcontainers 1.x defaults to Docker API 1.32, which Docker 29 no longer accepts.
+        env:
+          DOCKER_API_VERSION: '1.44'
         run: |
           cd ${{ inputs.module }}
           mvn verify ${{ inputs.maven_opts }}
