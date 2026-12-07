@@ -52,7 +52,7 @@ mvn clean package -DskipTests
 - 正式版本：https://repo1.maven.org/maven2/com/oceanbase/flink-sql-connector-oceanbase
 - 快照版本：https://s01.oss.sonatype.org/content/repositories/snapshots/com/oceanbase/flink-sql-connector-oceanbase
 
-本项目内置了 MySQL 驱动 8.0.28，对于想使用 OceanBase JDBC 驱动的 OceanBase 数据库企业版的用户，需要手动引入以下依赖：
+本项目内置了 MySQL 驱动 8.2.0，对于想使用 OceanBase JDBC 驱动的 OceanBase 数据库企业版的用户，需要手动引入以下依赖：
 
 <div class="wy-table-responsive">
 <table class="colwidths-auto docutils">

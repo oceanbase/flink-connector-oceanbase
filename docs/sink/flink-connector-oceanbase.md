@@ -52,7 +52,7 @@ To use this connector through Flink SQL directly, you need to download the shade
 - Release versions: https://repo1.maven.org/maven2/com/oceanbase/flink-sql-connector-oceanbase
 - Snapshot versions: https://s01.oss.sonatype.org/content/repositories/snapshots/com/oceanbase/flink-sql-connector-oceanbase
 
-This project has built-in MySQL driver 8.0.28. For users of OceanBase EE who want to use OceanBase JDBC driver, they need to manually introduce the following dependencies:
+This project has built-in MySQL driver 8.2.0. For users of OceanBase EE who want to use OceanBase JDBC driver, they need to manually introduce the following dependencies:
 
 <div class="wy-table-responsive">
 <table class="colwidths-auto docutils">
