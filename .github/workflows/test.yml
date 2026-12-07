@@ -41,4 +41,5 @@ jobs:
       - name: Maven test
         run: |
           cd ${{ inputs.module }}
-          mvn verify ${{ inputs.maven_opts }}
+          # Testcontainers 1.x defaults to Docker API 1.32, which Docker 29 no longer accepts.
+          mvn verify -Dapi.version=1.44 ${{ inputs.maven_opts }}
