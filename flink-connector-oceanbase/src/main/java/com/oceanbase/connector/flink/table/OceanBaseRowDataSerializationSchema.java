@@ -16,6 +16,8 @@
 
 package com.oceanbase.connector.flink.table;
 
+import com.oceanbase.connector.flink.OceanBaseConnectorOptions;
+
 import org.apache.flink.table.data.DecimalData;
 import org.apache.flink.table.data.RowData;
 import org.apache.flink.table.data.TimestampData;
@@ -46,11 +48,20 @@ public class OceanBaseRowDataSerializationSchema
             LoggerFactory.getLogger(OceanBaseRowDataSerializationSchema.class);
 
     private final TableInfo tableInfo;
+    private final OceanBaseConnectorOptions.WriteMode writeMode;
     private final RowData.FieldGetter[] fieldGetters;
     private final SerializationRuntimeConverter[] fieldConverters;
 
+    /** Creates a serialization schema with the backward-compatible upsert behavior. */
     public OceanBaseRowDataSerializationSchema(TableInfo tableInfo) {
+        this(tableInfo, OceanBaseConnectorOptions.WriteMode.UPSERT);
+    }
+
+    /** Creates a serialization schema with the specified sink write mode. */
+    public OceanBaseRowDataSerializationSchema(
+            TableInfo tableInfo, OceanBaseConnectorOptions.WriteMode writeMode) {
         this.tableInfo = tableInfo;
+        this.writeMode = writeMode;
         this.fieldGetters =
                 IntStream.range(0, tableInfo.getDataTypes().size())
                         .boxed()
@@ -64,6 +75,13 @@ public class OceanBaseRowDataSerializationSchema
 
     @Override
     public Record serialize(RowData rowData) {
+        if (writeMode == OceanBaseConnectorOptions.WriteMode.INSERT
+                && rowData.getRowKind() != RowKind.INSERT) {
+            throw new IllegalStateException(
+                    String.format(
+                            "sink.write-mode 'insert' does not support row kind %s.",
+                            rowData.getRowKind()));
+        }
         Object[] values = new Object[fieldGetters.length];
         for (int i = 0; i < fieldGetters.length; i++) {
             values[i] = fieldConverters[i].convert(fieldGetters[i].getFieldOrNull(rowData));

@@ -96,6 +96,7 @@ public class OceanBaseTableSourceFactory implements DynamicTableSourceFactory {
         options.add(OceanBaseConnectorOptions.MEMSTORE_CHECK_INTERVAL);
         options.add(OceanBaseConnectorOptions.PARTITION_ENABLED);
         options.add(OceanBaseConnectorOptions.TABLE_ORACLE_TENANT_CASE_INSENSITIVE);
+        options.add(OceanBaseConnectorOptions.SINK_WRITE_MODE);
         return options;
     }
 
