@@ -28,6 +28,11 @@ import java.util.Properties;
 public class OceanBaseConnectorOptions extends ConnectorOptions {
     private static final long serialVersionUID = 1L;
 
+    public enum WriteMode {
+        UPSERT,
+        INSERT
+    }
+
     public static final ConfigOption<String> DRIVER_CLASS_NAME =
             ConfigOptions.key("driver-class-name")
                     .stringType()
@@ -75,6 +80,14 @@ public class OceanBaseConnectorOptions extends ConnectorOptions {
                     .withDescription(
                             "By default, under the Oracle tenant, schema names and column names are case-insensitive.");
 
+    public static final ConfigOption<WriteMode> SINK_WRITE_MODE =
+            ConfigOptions.key("sink.write-mode")
+                    .enumType(WriteMode.class)
+                    .defaultValue(WriteMode.UPSERT)
+                    .withDescription(
+                            "The sink write mode. 'upsert' uses upsert for tables with a primary key and plain insert otherwise. "
+                                    + "'insert' always uses plain insert and only supports insert-only input.");
+
     public OceanBaseConnectorOptions(Map<String, String> config) {
         super(config);
     }
@@ -105,5 +118,9 @@ public class OceanBaseConnectorOptions extends ConnectorOptions {
 
     public boolean getTableOracleTenantCaseInsensitive() {
         return allConfig.get(TABLE_ORACLE_TENANT_CASE_INSENSITIVE);
+    }
+
+    public WriteMode getSinkWriteMode() {
+        return allConfig.get(SINK_WRITE_MODE);
     }
 }

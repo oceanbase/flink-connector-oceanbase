@@ -24,7 +24,10 @@ import com.oceanbase.connector.flink.table.TableId;
 import com.oceanbase.connector.flink.table.TableInfo;
 
 import org.apache.flink.table.catalog.ResolvedSchema;
+import org.apache.flink.table.connector.ChangelogMode;
 import org.apache.flink.table.connector.sink.DynamicTableSink;
+
+import static org.apache.flink.util.Preconditions.checkState;
 
 public class OceanBaseDynamicTableSink extends AbstractDynamicTableSink {
 
@@ -34,6 +37,17 @@ public class OceanBaseDynamicTableSink extends AbstractDynamicTableSink {
             ResolvedSchema physicalSchema, OceanBaseConnectorOptions connectorOptions) {
         super(physicalSchema);
         this.connectorOptions = connectorOptions;
+    }
+
+    @Override
+    public ChangelogMode getChangelogMode(ChangelogMode requestedMode) {
+        if (connectorOptions.getSinkWriteMode() == OceanBaseConnectorOptions.WriteMode.INSERT) {
+            checkState(
+                    ChangelogMode.insertOnly().equals(requestedMode),
+                    "sink.write-mode 'insert' only supports insert-only input.");
+            return ChangelogMode.insertOnly();
+        }
+        return super.getChangelogMode(requestedMode);
     }
 
     @Override
@@ -53,7 +67,8 @@ public class OceanBaseDynamicTableSink extends AbstractDynamicTableSink {
                                 connectorOptions,
                                 typeSerializer,
                                 new OceanBaseRowDataSerializationSchema(
-                                        new TableInfo(tableId, physicalSchema)),
+                                        new TableInfo(tableId, physicalSchema),
+                                        connectorOptions.getSinkWriteMode()),
                                 DataChangeRecord.KeyExtractor.simple(),
                                 recordFlusher),
                 connectorOptions.getSinkParallelism());

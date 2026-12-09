@@ -194,6 +194,19 @@ VALUES (1, 'Tom', 99),
 
 Once executed, the records should have been written to OceanBase.
 
+By default, the connector uses upsert for a sink table with a primary key. To force plain
+`INSERT INTO` statements, add the following option to the sink table `WITH` clause:
+
+```sql
+'sink.write-mode' = 'insert'
+```
+
+The `insert` mode only accepts append-only input, including when the sink table declares a primary
+key. Duplicate keys cause database errors. Plain inserts are not idempotent, so retries or recovery
+may create duplicate rows for tables without a unique constraint. When manually assembling a
+DataStream sink, pass the same write mode to the two-argument
+`OceanBaseRowDataSerializationSchema` constructor so non-insert row kinds are rejected at runtime.
+
 For users of OceanBase EE, you need to specify the `url` and `driver-class-name` corresponding to the OceanBase JDBC driver.
 
 ```sql
@@ -369,6 +382,14 @@ CREATE TABLE t_sink
             </tr>
         </thead>
         <tbody>
+            <tr>
+                <td>sink.write-mode</td>
+                <td>No</td>
+                <td>No</td>
+                <td>upsert</td>
+                <td>String</td>
+                <td>Sink write mode. 'upsert' uses upsert for tables with a primary key and plain insert otherwise. 'insert' always uses plain insert and only accepts append-only input.</td>
+            </tr>
             <tr>
                 <td>sync-write</td>
                 <td>No</td>

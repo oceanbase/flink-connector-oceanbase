@@ -109,27 +109,12 @@ public class OceanBaseRecordFlusher implements RecordFlusher {
                         deleteBatch.add(data);
                     }
                 });
+        validateWriteMode(options, deleteBatch);
         if (!upsertBatch.isEmpty()) {
-            if (CollectionUtils.isEmpty(tableInfo.getKey())) {
-                flush(
-                        dialect.getInsertIntoStatement(
-                                tableId.getSchemaName(),
-                                tableId.getTableName(),
-                                tableInfo.getFieldNames(),
-                                tableInfo.getPlaceholderFunc()),
-                        tableInfo.getFieldNames(),
-                        upsertBatch);
-            } else {
-                flush(
-                        dialect.getUpsertStatement(
-                                tableId.getSchemaName(),
-                                tableId.getTableName(),
-                                tableInfo.getFieldNames(),
-                                tableInfo.getKey(),
-                                tableInfo.getPlaceholderFunc()),
-                        tableInfo.getFieldNames(),
-                        upsertBatch);
-            }
+            flush(
+                    getWriteStatement(options, dialect, tableInfo),
+                    tableInfo.getFieldNames(),
+                    upsertBatch);
         }
         if (!deleteBatch.isEmpty()) {
             if (CollectionUtils.isEmpty(tableInfo.getKey())) {
@@ -142,6 +127,34 @@ public class OceanBaseRecordFlusher implements RecordFlusher {
                             tableId.getSchemaName(), tableId.getTableName(), tableInfo.getKey()),
                     tableInfo.getKey(),
                     deleteBatch);
+        }
+    }
+
+    static String getWriteStatement(
+            OceanBaseConnectorOptions options, OceanBaseDialect dialect, TableInfo tableInfo) {
+        TableId tableId = tableInfo.getTableId();
+        if (options.getSinkWriteMode() == OceanBaseConnectorOptions.WriteMode.INSERT
+                || CollectionUtils.isEmpty(tableInfo.getKey())) {
+            return dialect.getInsertIntoStatement(
+                    tableId.getSchemaName(),
+                    tableId.getTableName(),
+                    tableInfo.getFieldNames(),
+                    tableInfo.getPlaceholderFunc());
+        }
+        return dialect.getUpsertStatement(
+                tableId.getSchemaName(),
+                tableId.getTableName(),
+                tableInfo.getFieldNames(),
+                tableInfo.getKey(),
+                tableInfo.getPlaceholderFunc());
+    }
+
+    static void validateWriteMode(
+            OceanBaseConnectorOptions options, List<DataChangeRecord> deleteBatch) {
+        if (options.getSinkWriteMode() == OceanBaseConnectorOptions.WriteMode.INSERT
+                && !deleteBatch.isEmpty()) {
+            throw new IllegalStateException(
+                    "sink.write-mode 'insert' does not support delete records.");
         }
     }
 

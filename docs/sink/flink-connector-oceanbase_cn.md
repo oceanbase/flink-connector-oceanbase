@@ -197,6 +197,18 @@ VALUES (1, 'Tom', 99),
 
 执行完成后，即可在 OceanBase 中检索验证。
 
+默认情况下，连接器对声明了主键的 Sink 表使用 upsert。需要强制生成普通的 `INSERT INTO`
+语句时，在 Sink 表的 `WITH` 配置中增加：
+
+```sql
+'sink.write-mode' = 'insert'
+```
+
+`insert` 模式只接受纯追加输入，即使 Sink 表声明了主键也是如此。重复主键将由数据库报错。
+普通 INSERT 不具备幂等语义，因此对于没有唯一约束的表，任务重试或恢复可能产生重复数据。
+手工组装 DataStream Sink 时，需要将相同的写入模式传给
+`OceanBaseRowDataSerializationSchema` 的双参数构造器，以便在运行时拒绝非 INSERT 类型的数据。
+
 对于 OceanBase 数据库企业版的用户，需要指定 OceanBase JDBC 驱动对应的 `url` 和 `driver-class-name`。
 
 ```sql
@@ -372,6 +384,14 @@ CREATE TABLE t_sink
             </tr>
         </thead>
         <tbody>
+            <tr>
+                <td>sink.write-mode</td>
+                <td>否</td>
+                <td>否</td>
+                <td>upsert</td>
+                <td>String</td>
+                <td>Sink 写入模式。'upsert' 对有主键的表执行 upsert，对无主键的表执行普通 insert；'insert' 始终执行普通 insert，并且只接受纯追加输入。</td>
+            </tr>
             <tr>
                 <td>sync-write</td>
                 <td>否</td>
