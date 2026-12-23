@@ -28,7 +28,7 @@ under the License.
 
     <properties>
         <flink.version>${flink2.version}</flink.version>
-        <kafka.clients.version>3.4.0</kafka.clients.version>
+        <kafka.clients.version>4.2.2</kafka.clients.version>
     </properties>
 
     <dependencies>
